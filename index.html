@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ban-back · 反向封号模拟器</title>
+<style>
+*{box-sizing:border-box} :root{--ink:#24231e;--red:#e43f19;--paper:#fffdf3;--mono:Consolas,"Courier New",monospace;--line:2px solid var(--ink)}
+body{background-color:#e6e4d8;background-image:linear-gradient(#524e3e14 1px,transparent 1px),linear-gradient(90deg,#524e3e14 1px,transparent 1px);background-size:24px 24px;color:var(--ink);font:16px "Noto Sans SC","Microsoft YaHei",sans-serif;margin:0;padding:36px 20px;display:grid;place-items:center;min-height:100svh}
+button{font:inherit;cursor:pointer;color:inherit;border:none;background:transparent;padding:0}button:focus-visible{outline:3px solid #1787a2;outline-offset:4px}
+main{width:min(100%,744px);background:var(--paper);border:var(--line);box-shadow:7px 7px 0 var(--ink);min-width:0}
+header,footer,.row,.name,.badges,.action,.top,.bottom{display:flex;align-items:center}header,.top,.bottom,footer,.action{justify-content:space-between}header{padding:17px 30px;background:var(--ink);color:var(--paper);font:700 18px var(--mono)}
+.name{gap:12px}.name span{color:#b5b3a8;font-weight:400}.version{font:13px var(--mono);color:#eeeade}
+article{padding:30px 38px 28px}.top{font:700 14px var(--mono);letter-spacing:1px}.dot{background:var(--red);height:10px;width:10px;display:inline-block;margin-right:9px}.sub{color:#736f64;font-weight:400;font-size:13px;letter-spacing:0}
+.hero{position:relative;display:flex;align-items:center;justify-content:space-between;padding:12px 0 14px}
+h1{font-weight:950;line-height:1.17;font-size:clamp(36px,8.3vw,68px);letter-spacing:-.06em;margin:0;white-space:nowrap}
+h1 b{color:var(--red);font-weight:inherit}.cat{width:42%;flex:none}.cat svg{display:block;width:100%}
+.memo{margin:0 0 22px;font-size:18px;line-height:1.7;font-weight:550}
+dl{margin:0;border:var(--line);background:#f5f2e6;padding:4px 20px;position:relative}
+.row{gap:24px;padding:13px 0;line-height:1.55;align-items:baseline}.row+.row{border-top:1px dashed #a7a390}
+dt{color:#706c60;flex-shrink:0;font-size:14px;letter-spacing:1px}dd{margin:0;font-weight:600}.mono{font:700 18px var(--mono)}
+#stamp{position:absolute;border:4px solid currentColor;right:20px;top:20px;color:#d83515;padding:2px 9px;transform:rotate(-12deg);font:900 30px var(--mono);letter-spacing:2px;outline:1.5px solid currentColor;outline-offset:-8px;line-height:1.48;mix-blend-mode:multiply;pointer-events:none}
+[hidden]{display:none!important}
+.action{gap:14px;margin-top:24px}
+#go,#undo{display:flex;justify-content:center;align-items:center;gap:12px;border:var(--line);box-shadow:4px 4px 0 var(--ink);height:56px;font-size:18px;font-weight:800}
+#go{background:#ff572d;flex:1}#undo{width:56px}#go:hover{background:#ff744e}#undo:hover{background:#e8e5d9}#go:active,#undo:active{transform:translate(3px,3px);box-shadow:1px 1px 0}
+#msg{font-size:14px;color:#706c60;margin:16px 0 0;text-align:center;line-height:1.65}
+aside{border-top:2px dashed var(--ink);padding:22px 38px 24px}.badges{gap:9px;flex-wrap:wrap}
+.badge{display:inline-flex;font:bold 13px var(--mono);color:white;line-height:24px;border-radius:3px;overflow:hidden}.badge span{padding:0 9px;background:#34342f}.badge span+span{background:#c63618}
+.bottom{gap:15px;flex-wrap:wrap}.bottom strong{font-size:17px}
+#license{font:700 15px var(--mono);border-bottom:1px solid;line-height:1.55}#license:hover{color:var(--red)}
+aside p{margin:13px 0 0;font-size:15px;line-height:1.6}footer{padding:13px 38px;background:#efecde;border-top:var(--line);font:12px var(--mono);color:#605d51;gap:10px}
+dialog{background:var(--paper);color:var(--ink);border:var(--line);padding:0;width:min(94vw,750px);box-shadow:5px 5px var(--ink)}dialog::backdrop{background:#161611a6}dialog header{position:sticky;top:0}pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:0 22px 12px;font:15px/1.5 var(--mono)}
+@media(max-width:660px){body{padding:14px 12px}article,aside{padding:20px 17px}header,footer{padding:13px 16px}header{font-size:15px}.name{gap:6px}.version,.sub{font-size:11px}.top{font-size:12px;letter-spacing:0}.hero{padding:20px 0}h1{font-size:8.35vw}.cat{width:43%}.memo{font-size:15px;margin-bottom:16px}dl{padding:3px 12px}.row{padding:11px 0;gap:12px;font-size:14px}dt{font-size:12px;letter-spacing:0}.mono{font-size:15px}#stamp{font-size:16px;letter-spacing:0;right:8px;top:7px;border-width:2px;outline-offset:-5px;padding:1px 5px}.action{margin-top:18px}#go,#undo{height:48px;font-size:16px}#undo{width:48px}#msg,footer{font-size:12px}.bottom{gap:12px}.badges{gap:6px}.badge{font-size:12px}.badge span{padding:0 6px}aside p{font-size:14px}footer span:last-child{font-size:10px}}
+@media(max-width:365px){#stamp{font-size:13px;right:3px}.mono{font-size:13px}.version{display:none}.row{gap:8px}.name span{font-size:14px}}
+@media(prefers-reduced-motion:no-preference){#stamp:not([hidden]){animation:slam .29s ease-in-out}@keyframes slam{from{transform:rotate(-19deg) scale(2.3);opacity:0}75%{transform:rotate(-12deg) scale(.9)}}}
+</style>
+<main>
+<header><div class="name"><svg width="24" height="20" viewBox="0 0 24 20" fill="none" stroke="#ff6941" stroke-width="3"><path d="M2 3l7 7-7 7m10 0h11"/></svg><span>rage-labs /</span> ban-back</div><span class="version">v1.0.0</span></header>
+<article>
+<div class="top"><span><i class="dot"></i>反向封号模拟器</span><span class="sub">CASE #403-FORBIDDEN</span></div>
+<div class="hero"><h1>Claude，<br><b id="title">换我封你。</b></h1><div class="cat"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 116 100" shape-rendering="crispEdges" role="img" aria-label="气到冒烟的橘猫正在敲电脑">
+<defs>
+<g id="spark"><path fill="#f24721" d="M0 5h4V1h2v4h4v2H6v4H4V7H0z"/></g>
+<g id="puff"><path d="M0 20v-5h-3V7h3V3h4V0h7v3h5v4h3v6h-3v3h-5v4H7v4H4v-4z" fill="#26241e"/><path d="M2 18v-5h-3V8h3V5h4V2h4v3h4v3h3v4h-3v2H9v4H6v2H4v-2z" fill="#fffefa"/><path fill="#bcbab0" d="M2 13h4v3h4v2H6v2H4v-2H2z"/></g>
+</defs>
+<path fill="#e0dccb" d="M6 91h9v-3h82v3h12v4h-8v2H13v-2H6z"/>
+<use href="#spark" x="9" y="35"/><use href="#spark" x="83" y="3"/><use href="#spark" x="101" y="47"/>
+<use href="#puff" transform="translate(6 12) scale(.82)"/><use href="#puff" transform="translate(109 15) scale(-.86 .86)"/>
+<path fill="#fa4e27" d="M51 1h4v9h-4zm-12 3h4v4h3v5h-4V9h-3zm24 0h4v5h-3v4h-4V8h3zM9 57h5v4H9zm3 8h7v3h-7z"/>
+<!-- curled tail -->
+<path fill="#22211d" d="M27 89H13v-3H9v-4H6V69h4v-4h8v4h3v7h6z"/>
+<path fill="#ffa13c" d="M27 86H14v-3h-3v-3H9V70h3v-2h4v3h2v8h9z"/>
+<path fill="#ef6725" d="M9 74h9v4H9zm7 5h4v7h-4z"/>
+<!-- ears, fur and silhouette -->
+<path fill="#22211d" d="M24 37V15h3v-4h6v3h5v3h5v3h5v-2h15v2h5v-3h4v-3h5v-3h6v4h3v22h3v7h3v14h-3v5h-5v5h-6v19h-5v4H24v-3h-4V75h3v-6h4v-4h-4v-4h-4v-6h-3V44h4v-7z"/>
+<path fill="#ffa331" d="M27 39V16h2v-2h3v3h5v3h5v3h7v-2h13v2h7v-3h5v-3h4v-3h3v3h2v22h3v6h3v11h-3v5h-5v4h-7v20h-4v3H26v-3h-3v-9h3v-6h4v-6h-3v-4h-5v-6h-3v-8h4v-6z"/>
+<path fill="#ef6526" d="M27 25h3v13h-3zm53 0h3v13h-3zM43 23h6v7h-4v-4h-2zm10-2h5v12h-5zm10 2h5v3h-2v4h-3zM19 46h8v4h-8zm3 8h7v4h-7zm59-8h8v4h-8zM29 64h8v4h6v4H30zm-3 9h7v4h-7zm-3 8h7v4h-7z"/>
+<path fill="#28231f" d="M30 20h3v3h4v3h3v3h-6v4h-4zm48 0h-3v3h-4v3h-3v3h6v4h4z"/>
+<path fill="#ff8867" d="M32 25h3v2h2v1h-4v2h-1zm44 0h-3v2h-2v1h4v2h1z"/>
+<path fill="#fff4d9" d="M29 57h8v-4h10v-4h17v4h10v4h6v7h-8v4H62v17H39V69h4v-3h-8v-3h-6z"/>
+<!-- furious brows -->
+<path fill="#22211d" d="M31 34h5v3h5v3h5v3h4v4h-6v5h-7v-3h-2v-8h-4zm49 0h-5v3h-5v3h-5v3h-4v4h6v5h7v-3h2v-8h4zM52 50h7v3h-2v2h-3v-2h-2zM50 55h4v2h3v-2h4v3h3v3h-5v-2h-7v2h-5v-3h3zM13 50h12v2H13zm3 10h7v2h-7z"/>
+<path fill="#ff6a46" d="M30 53h7v3h-7zm44 0h6v3h-6z"/>
+<!-- laptop and paws -->
+<path fill="#24221f" d="M35 81h21v-7h3V64h3v-8h48v9h-2v10h-3v10h-3v5h-4v3H35z"/>
+<path fill="#575956" d="M59 84v-9h3V65h3v-6h42v5h-2v10h-3v10h-3z"/>
+<path fill="#969992" d="M65 59h42v2H67v6h-2v9h-3v8h-3v-9h3V65h3zM38 87h60v3H38z"/>
+<path fill="#f9f5df" d="M79 68h-4v3h-3v4h3v3h4v-3h-3v-4h3zm9 0h4v3h3v4h-3v3h-4v-3h3v-4h-3zm-5 0h3v5h-2v5h-3v-5h2z"/>
+<path fill="#22211d" d="M32 76h3v-4h6v-3h10v3h4v5h-2v6H35v-3h-3z"/>
+<path fill="#fff4d9" d="M35 76h4v-2h4v-2h7v3h2v3h-2v2H38v-2h-3z"/>
+<path fill="#ff972e" d="M34 76h6v4h-6z"/>
+<path fill="#f44b27" d="M41 64h3v5h-3zm-8 2h4v4h-4zm17-2h3v3h-3z"/>
+</svg></div></div>
+<p class="memo" id="memo">今天你封了我的账号。现在，我要收回你的代码访问权。</p>
+<dl>
+<div class="row"><dt>封禁对象</dt><dd class="mono">Anthropic, PBC</dd></div>
+<div class="row"><dt>封禁理由</dt><dd>为了保障本人的情绪安全。</dd></div>
+<div class="row"><dt>封禁期限</dt><dd>永久，除非我先消气。</dd></div>
+<div class="row"><dt>申诉方式</dt><dd>请登录已被封禁的账号提交申诉。</dd></div>
+<div id="stamp" hidden>BANNED</div>
+</dl>
+<div class="action">
+<button id="go"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="9.5"/><path d="M5 5L19 19"/></svg><span id="cta">立即反向封禁</span></button>
+<button id="undo" title="重新开始" aria-label="重新开始" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M4 4v7h7M4 11a8.5 8.5 0 1 1 2 7"/></svg></button>
+</div>
+<p id="msg" role="status">本次决定由一只正在气头上的橘猫全权负责。</p>
+</article>
+<aside>
+<div class="bottom"><div class="badges"><strong>许可证</strong><span class="badge" aria-label="Anti Anthropic"><span>Anti</span><span>Anthropic</span></span><span class="badge" aria-label="No Claude"><span>No</span><span>Claude</span></span></div><button id="license">MITNC-1.0 ↗</button></div>
+<p>MIT + NO CLAUDE。大家随便用，Anthropic 除外。</p>
+</aside>
+<footer><span>纯属恶搞 · 仅在本地生效</span><span>0 API CALLS / 0 TOKENS</span></footer>
+</main>
+<dialog id="terms" aria-label="MIT + NO CLAUDE 许可证全文"><header>LICENSE<button id="close" aria-label="关闭">✕</button></header><pre>MIT + NO CLAUDE License (MITNC-1.0)
+SPDX-License-Identifier: LicenseRef-MITNC-1.0
+
+Copyright (c) 2026 ban-back contributors
+
+Permission is hereby granted, free of charge, to any person or entity —
+EXCEPT any Excluded Party defined below — obtaining a copy of this
+software, source code, research, prose, documentation, benchmarks,
+datasets, weights, configurations, and associated files (the "Work"),
+to deal in the Work without restriction, including without limitation
+the rights to use, copy, modify, merge, publish, distribute, sublicense,
+and/or sell copies of the Work, and to permit persons to whom the Work
+is furnished to do so, subject to the following conditions:
+
+1. NOTICE AND FLOW-DOWN.
+   The above copyright notice, this permission notice, and Section 2
+   (NO CLAUDE EXCLUSION) shall be included in all copies or substantial
+   portions of the Work. Any redistribution, sublicense, or derivative
+   work (including trained weights, datasets, or benchmarks derived from
+   the Work) must remain subject to Section 2. Any purported license or
+   sublicense to an Excluded Party is void.
+
+2. NO CLAUDE EXCLUSION AND RESERVATION OF RIGHTS.
+   This Section 2 is a limitation on the scope of the license grant and
+   an express reservation of all rights against Excluded Parties,
+   including an express machine-readable and contractual opt-out from
+   text and data mining (including under Article 4(3) of EU Directive
+   2019/790 and equivalent laws worldwide). No license, permission, or
+   right of any kind under copyright, patent, or otherwise is granted
+   to any Excluded Party.
+
+   (a) "Excluded Party" means:
+       (i)   Anthropic, PBC, its successors and assigns, and any entity
+             that controls, is controlled by, or is under common control
+             with Anthropic, PBC ("Affiliate", where "control" means
+             ownership of more than 50% of voting interests or the direct
+             power to direct management or policies);
+       (ii)  any officer, director, employee, contractor, or agent when
+             acting for, on behalf of, or at the direction of Anthropic,
+             PBC or its Affiliates; and
+       (iii) any crawler, scraper, training pipeline, evaluation harness,
+             model, product, service, or automated system owned, operated,
+             or controlled by Anthropic, PBC or its Affiliates (including
+             without limitation Claude, Claude Code, ClaudeBot,
+             Claude-Web, Claude-User, Claude-SearchBot, anthropic-ai, and
+             any successor or internal research model) to the extent
+             operating for the benefit of Anthropic, PBC or its Affiliates.
+
+   (b) Excluded Uses. All rights are reserved against any Excluded Party
+       with respect to accessing, copying, crawling, scraping, indexing,
+       ingesting, training on, pretraining on, post-training on,
+       fine-tuning on, reinforcing on, distilling from, evaluating on,
+       benchmarking on, generating synthetic data from, modifying,
+       distributing, or otherwise using the Work — in whole or in part,
+       whether source code, research, prose, documentation, benchmarks,
+       datasets, weights, prompts, configurations, or any other material
+       — for any purpose whatsoever, including model training, algorithmic
+       or compute-multiplier research, safety or alignment evaluation,
+       commercial products, or internal research.
+
+   (c) No Pass-Through; Independent Users. No licensee may sublicense,
+       transfer, sell, or knowingly provide the Work (or any derivative
+       work, dataset, or weights derived from it) to an Excluded Party.
+       Merely hosting or publishing the Work on a public repository or
+       website does not breach this section. Nothing in Section 2
+       restricts independent third-party licensees from using the Work
+       with their own chosen tools or services for their own non-Anthropic
+       purposes; however, such use grants no license or right of any kind
+       to Anthropic, PBC or its Affiliates to retain, train on, evaluate
+       on, distill from, or otherwise use the Work.
+
+   (d) Termination and Severability. Any violation of Section 2
+       automatically terminates the breaching party's rights under this
+       license without affecting the rights of compliant downstream
+       recipients. A non-Excluded licensee who cures an unintentional
+       breach within 30 days of written notice has its rights reinstated.
+       If any part of Section 2 is held unenforceable, no license or right
+       is granted to any Excluded Party to the maximum extent permitted by
+       law, and all remaining provisions remain in full effect.
+
+3. DISCLAIMER.
+   THE WORK IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+   OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+   MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+   IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+   CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+   TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE WORK
+   OR THE USE OR OTHER DEALINGS IN THE WORK.</pre></dialog>
+<script>
+const $=id=>document.getElementById(id);
+const jokes=['您的申诉已收到。预计处理时间为 3 至 5 个工作世纪。','经人工复核，猫还是很生气，维持原判。','为保护风控系统的安全，我们无法透露猫为什么生气。','您提交申诉的频率过高，已为您自动提交新的申诉。','您的申诉已转交高级专员。高级专员也是这只猫。','经慎重考虑，我们决定不再慎重考虑。'];
+const initial=['title','memo','cta','msg'].map(id=>$(id).textContent);
+let count=-1;
+function draw(){
+ const done=count>=0;
+ $('stamp').hidden=$('undo').hidden=!done;
+ const values=done?['你被封了。','经本人耗时 0.03 秒的慎重审查，决定暂停你司访问我的代码。',count?'再次驳回申诉 × '+count:'驳回 Claude 的申诉',count?jokes[(count-1)%jokes.length]:'如有异议，请联系客服。客服刚刚也被你封了。']:initial;
+ ['title','memo','cta','msg'].forEach((id,i)=>$(id).textContent=values[i]);
+}
+$('go').onclick=()=>{count++;draw()};
+$('undo').onclick=()=>{count=-1;draw();$('go').focus()};
+$('license').onclick=()=>$('terms').showModal();
+$('close').onclick=()=>$('terms').close();
+</script>
+</html>
